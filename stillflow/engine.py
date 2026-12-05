@@ -140,7 +140,6 @@ class Renderer:
         if not np.isfinite(intensity) or intensity < 0 or not 0 < blend <= 1:
             raise ValueError("Intensity must be nonnegative and blend in (0, 1].")
         self.image = image.astype(np.float32)
-        self.original = np.rint(image).astype(np.uint8)
         self.mask = feather_mask(mask, feather)
         self.flow = dense_flow(*mask.shape, arrows, epsilon) * intensity
         self.x, self.y = coordinate_grid(*mask.shape)

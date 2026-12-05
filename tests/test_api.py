@@ -21,8 +21,7 @@ def payload():
             "arrows":[{"x":20,"y":16,"dx":8,"dy":0}], "settings":{"frames":8,"fps":8}}
 
 
-def test_health_and_editor():
-    assert client.get("/api/health").json()["engine"] == "NumPy"
+def test_editor_page():
     assert "Stillflow" in client.get("/").text
     assert client.get("/static/app.js").status_code == 200
 

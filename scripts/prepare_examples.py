@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 def main():
     examples = ROOT / "examples"
-    sources = json.loads((examples / "sources.json").read_text(encoding="utf-8"))
+    sources = json.loads((ROOT / "docs" / "example_sources.json").read_text(encoding="utf-8"))
     names = {"river":"River rapids", "clouds":"Cloud drift", "waterfall":"Waterfall"}
     descriptions = {"river":"Flowing water · 3 arrows · public-domain NPS photo", "clouds":"Subtle cloud motion · static landscape", "waterfall":"Downward flow · protected trees and foreground"}
     for source in sources:

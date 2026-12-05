@@ -1,6 +1,6 @@
 # Method and implementation
 
-The implementation follows the interim report's three proposed algorithms. It is an engineering prototype for small, user-directed motions in textured regions. It does not implement an automatic video generator or reproduce the full algorithm of Le et al. [1].
+The implementation is an engineering prototype for small, user-directed motions in textured regions. It is not an automatic video generator and does not implement the full algorithm of Le et al. [1].
 
 ## Coordinates and inputs
 
@@ -78,15 +78,26 @@ This is an **inward** feather: pixels with `M0=0` keep `M=0`. It makes the stati
 
 A single palette is computed from the first frame and reused for all GIF frames. Disabling dithering avoids frame-dependent noise; palette sharing prevents static colors from flickering due to independent quantization. The encoder retains the previous canvas (GIF disposal mode 1), allowing changed rectangles to be stored without repeating the static background. GIF still discards color detail. Frame durations are multiples of 10 ms, with rounding distributed over the sequence so that 24 frames at 12 fps encode a 2.00-second loop. Identical frames can be merged without changing total playback time.
 
-FastAPI exposes import, example, and render endpoints. The frontend uses plain HTML/Canvas/JavaScript instead of React; this is an infrastructure simplification, not a change to the proposed image-processing method. No JavaScript build tools or external CDN are needed at runtime.
+FastAPI exposes import, example, and render endpoints. The frontend uses plain HTML/Canvas/JavaScript. No JavaScript build tools or external CDN are needed at runtime.
 
-One request renders at a time. RGB frames are accumulated for diagnostics and GIF encoding. The cached flow/grid and one frame need O(HW) memory, but the full current pipeline needs **O(NHW)** memory. This corrects the interim report's tentative sequential-memory expectation. GIF encoding and validation are included in reported total latency.
+RGB frames are accumulated for diagnostics and GIF encoding. The cached flow/grid and one frame need O(HW) memory, but the full current pipeline needs **O(NHW)** memory. GIF encoding and validation are included in reported total latency.
 
-## Relationship to prior work and the proposal
+## Relationship to prior work
 
-Le et al. [1] use preserve-curve warping and cycle warping. This project borrows the broad idea of annotation-controlled still-image animation, with a much simpler IDW displacement and two-phase cross-fade. It makes no novelty or faithful-reproduction claim.
+Le et al. [1] use preserve-curve warping and cycle warping. This project borrows the broad idea of annotation-controlled still-image animation, with a much simpler IDW displacement and two-phase cross-fade.
 
-The original course proposal concerned satellite image upscaling. The interim report changed to single-image animation; this repository implements that interim scope. The current scope is justified by direct control, inspectable classical algorithms, and a feasible CPU demonstration. The team must supply the historical reason and any instructor approval for the earlier change; none is asserted here.
+## Evaluation
+
+`scripts/evaluate.py` renders four cases (river, waterfall, clouds, and a procedural test scene) and writes `results/metrics.json`, `results/metrics.csv`, and the figures. Metrics come from `engine.temporal_metrics`, computed on RGB frames before GIF quantization and measured inside the painted mask:
+
+- `seam_mae`, `median_step_mae`, `seam_ratio`: last-to-first frame difference, median adjacent-frame difference, and their quotient (`null` when the denominator is zero).
+- `static_max_error`: maximum absolute difference from the original outside the mask.
+- `mean_motion_mae`: mean change from the original, to confirm that motion was produced.
+- `adjacent_mae` (per-transition differences) and `mask_fraction`.
+
+Each case is rendered under four conditions: full method, no temporal blend, no feathering, and doubled motion. The script also measures runtime and sampled memory at maximum side lengths of 256, 512, and 768.
+
+To regenerate everything: `python scripts/evaluate.py`.
 
 ## References
 

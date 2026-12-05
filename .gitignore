@@ -1,5 +1,4 @@
 .venv/
-.verify-venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -9,5 +8,6 @@ __pycache__/
 .env
 .env.*
 outputs/
-artifacts/browser/
 *.log
+report/
+.verify-venv/
